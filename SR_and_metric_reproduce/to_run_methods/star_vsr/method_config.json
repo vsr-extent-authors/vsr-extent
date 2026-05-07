@@ -1,0 +1,5 @@
+{
+  "media_mode": "video", 
+  "workdir": "/workspace/star",
+  "resources": { "gpus": 1, "cpus": 16, "mem_gb": 48, "time": "12:00:00" }
+}

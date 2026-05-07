@@ -1,0 +1,16 @@
+# RVRT method runtime deps (torch/torchvision come from base pytorch image).
+# Keep versions unpinned unless you hit compatibility issues with your base image.
+
+addict
+future
+numpy==1.26.4
+Pillow
+pyyaml
+scikit-image
+scipy
+timm
+einops
+ninja
+
+# OpenCV without GUI (recommended inside containers)
+opencv-python-headless

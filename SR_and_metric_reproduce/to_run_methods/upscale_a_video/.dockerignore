@@ -1,0 +1,36 @@
+.git
+.gitignore
+
+__pycache__/
+*.pyc
+*.pyo
+
+# Upstream/demo stuff (not needed for orchestrator batch runs)
+assets/
+inputs/
+web-demos/
+llava/
+configs/
+README.md
+LICENSE
+
+# Weights are downloaded during docker build, do not send them in context
+pretrained_models/
+
+# Common large media files
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.mpg
+*.mpeg
+
+# Images
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tif
+*.tiff
+*.webp

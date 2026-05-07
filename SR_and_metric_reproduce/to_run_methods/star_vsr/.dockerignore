@@ -1,0 +1,44 @@
+# Python caches
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# VCS / IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Local artifacts
+outputs/
+results/
+logs/
+*.log
+
+# Large datasets / examples from upstream (not needed for inference in orchestrator mode)
+star/assets/
+star/cogvideox-based/
+star/input/
+star/model_zoo/
+star/utils_data/
+
+# Archives / random binaries
+**/*.zip
+**/*.tar
+**/*.tar.gz
+**/*.7z
+
+# Media files that should not accidentally end up in build context
+**/*.mp4
+**/*.mkv
+**/*.avi
+**/*.mov
+**/*.webm
+
+# OS junk
+.DS_Store
+Thumbs.db

@@ -1,0 +1,2588 @@
+# Directory Structure
+
+dover/
+  ├── demo/
+  │   ├── 17734.mp4
+  │   └── ... и еще 6 файлов с сигнатурой '.mp4'
+  ├── dover/
+  │   ├── datasets/
+  │   │   ├── __pycache__/
+  │   │   │   ├── __init__.cpython-38.pyc
+  │   │   │   └── ... и еще 10 файлов с сигнатурой '.pyc'
+  │   │   ├── __init__.py
+  │   │   ├── dover_datasets.py
+  │   │   └── basic_datasets.py
+  │   ├── __pycache__/
+  │   │   ├── __init__.cpython-39.pyc
+  │   │   └── ... и еще 2 файлов с сигнатурой '.pyc'
+  │   ├── models/
+  │   │   ├── __pycache__/
+  │   │   │   ├── __init__.cpython-37.pyc
+  │   │   │   └── ... и еще 18 файлов с сигнатурой '.pyc'
+  │   │   ├── __init__.py
+  │   │   ├── swin_backbone.py
+  │   │   ├── xclip_backbone.py
+  │   │   ├── backbone_v0_1.py
+  │   │   ├── conv_backbone.py
+  │   │   ├── evaluator.py
+  │   │   ├── head.py
+  │   │   └── backbone_get_attention.py
+  │   ├── __init__.py
+  │   └── version.py
+  ├── dover_predictions/
+  │   ├── kinetics_400_1.csv
+  │   ├── livevqc.png
+  │   ├── val-ytugc.pkl
+  │   ├── yfcc_100m_1.csv
+  │   └── ... и еще 5 файлов с сигнатурой '.pkl'
+  ├── figs/
+  │   ├── In-the-wild Demos.mp4
+  │   ├── in_the_wild_on_kinetics.png
+  │   ├── Fine-graind Subjective Studies Result Demo.mp4
+  │   └── ... и еще 2 файлов с сигнатурой '.png'
+  ├── get_divide_dataset/
+  │   └── README.md
+  ├── examplar_data_labels/
+  │   ├── LIVE_VQC/
+  │   │   └── labels.txt
+  │   ├── ... и еще 10 директорий с сигнатурой [.txt]
+  │   └── train_labels.txt
+  ├── Generate_Divergence_Maps_and_gMAD.ipynb
+  ├── _config.yaml
+  ├── S-Lab-LICENSE
+  ├── setup.py
+  ├── training_with_divide.py
+  ├── transfer_learning.py
+  ├── README.md
+  ├── requirements.txt
+  ├── onnx_inference.py
+  ├── LICENSE
+  ├── dover-mobile.yml
+  ├── evaluate_a_set_of_videos.py
+  ├── evaluate_one_video.py
+  ├── convert_to_onnx.py
+  ├── default_infer.py
+  ├── Prepare_Video_Pairs_for_Subjective_Studies.ipynb
+  └── ... и еще 2 файлов с сигнатурой '.yml'
+
+
+# File Contents
+
+## dover/__init__.py
+
+```
+from .datasets import *
+from .models import *
+
+```
+
+## dover/version.py
+
+```
+__version__ = "1.0.0"
+
+
+def parse_version_info(version_str):
+    version_info = []
+    for x in version_str.split("."):
+        if x.isdigit():
+            version_info.append(int(x))
+        elif x.find("rc") != -1:
+            patch_version = x.split("rc")
+            version_info.append(int(patch_version[0]))
+            version_info.append(f"rc{patch_version[1]}")
+    return tuple(version_info)
+
+
+version_info = parse_version_info(__version__)
+
+```
+
+## get_divide_dataset/README.md
+
+```
+# Data Release Note
+
+_v1.0.0: merge_divide_and_maxwell_splits_
+
+The DIVIDE-3k dataset was originally proposed in DOVER, as the first dataset with aesthetic and technical labels in addition to overall labels. In this dataset, we invite trained subjects to conduct a subjective study in-lab.
+
+In the project [ExplainableVQA](https://github.com/VQAssessment/ExplainableVQA), we further invite the same group of trained subjects to provide 13 dimensions of **explanation-level** labels for the DIVIDE-3k (*i.e.* the MaxWell database). These subjects also further labeled around 1K new videos to expand the database.
+
+As the videos in MaxWell is a superset of the videos in the DIVIDE-3k, after the internal discussion of our team, we decide to unify the 'train' and 'val' splits in the two datasets, and re-run DOVER and DOVER++ on the merged 'DIVIDE-MaxWell' database (*a superset of DIVIDE-3k, each one labeled with aesthetic and technical, and overall perspective scores*) on the same official split as provided in MaxWell, *i.e.* 3634 training videos (80%), and 909 validation videos. The results of both variants are shown as follows, while the model checkpoint of DOVER++ (on the official train / test sets) will be uploaded soon to faciliate further research.
+
+## Download Videos
+
+Download the videos in [Hugging Face Datasets](https://huggingface.co/datasets/teowu/DIVIDE-MaxWell/resolve/main/videos.zip).
+
+## Labels
+
+The labels are provided here for the official [training set](../examplar_data_labels/DIVIDE_MaxWell/train_labels.txt) and official [validation set](../examplar_data_labels/DIVIDE_MaxWell/val_labels.txt)
+
+## Training for DOVER++
+
+To run DOVER++ (enhance end-to-end training with *Aesthetic+Technical+overall scores*), the scripts are as follows:
+
+'''shell
+python training_with_divide.py --train train-dividemaxwell --val val-dividemaxwell
+'''
+
+## Results on the Updated Train-Test Splits
+
+As we have changed the train-test split, the results for FAST-VQA (technical branch of DOVER), DOVER and DOVER++ are also changed. See the following table for their results.
+
+### Zero-Shot
+
+#### VQA Approaches
+
+- DOVER (pre-trained on LSVQ)
+
+SROCC: 0.7477 | PLCC:  0.7546 | KROCC: 0.5510 
+
+- FAST-VQA (*==technical branch in DOVER*, pre-trained on LSVQ)
+
+SROCC: 0.7204 | PLCC:  0.7282 | KROCC: 0.5286 
+
+- Aesthetic Branch in DOVER (pre-trained on LSVQ)
+
+SROCC: 0.7184 | PLCC:  0.7293 | KROCC: 0.5249 
+
+#### IQA Approaches
+
+- SAQI (CLIP-ResNet-50)
+
+SROCC: 0.5518 | PLCC: 0.5549 | KROCC: 0.3814
+
+- NIQE 
+
+SROCC: 0.2847 | PLCC: 0.3014 | KROCC: 0.2150
+
+- Q-Boost (based on [Q-Instruct](https://github.com/Q-Future/Q-Instruct))
+
+SROCC: 0.6821 | PLCC: 0.6923 | KROCC: 0.4949
+
+
+### Fine-tuned
+
+#### Baseline Methods
+
+- VSFA (Li *et al*, 2019, trained on the training set of DIVIDE-MaxWell, only overall score used)
+
+SROCC: 0.6671 | PLCC: 0.6784 | KROCC: 0.4875
+
+- BVQA (Zhang *et al*, 2022, trained on the training set of DIVIDE-MaxWell, only overall score used)
+
+SROCC: 0.7418 | PLCC: 0.7394 | KROCC: 0.5341
+
+- FAST-VQA (Wu *et al*, 2022, trained on the training set of DIVIDE-MaxWell, only overall score used)
+
+SROCC: 0.7798 | PLCC: 0.7819 | KROCC: 0.5868
+
+#### Methods Proposed with DIVIDE or MaxWell
+
+- MaxVQA (trained on the training set of DIVIDE-MaxWell, 16 dimensions used)
+
+SROCC: 0.8044 | PLCC: 0.8131 | KROCC: 0.6098
+
+- DOVER++ (trained on the training set of DIVIDE-MaxWell, 3 dimensions used)
+
+SROCC: 0.8071 | PLCC: 0.8126 | KROCC: 0.6136
+
+*All methods are based on training and the results main contain randomness.*
+```
+
+## _config.yaml
+
+```
+theme: minima
+
+
+encoding: "utf-8"
+markdown_ext: "markdown,mkdown,mkdn,mkd,md"
+
+
+# Conversion
+markdown: kramdown
+highlighter: rouge
+lsi: false
+excerpt_separator: "\n\n"
+incremental: false
+
+
+# Markdown Processing
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+  footnote_nr: 1
+  entity_output: as_char
+  toc_levels: 1..6
+  smart_quotes: lsquo,rsquo,ldquo,rdquo
+  enable_coderay: false
+
+```
+
+## S-Lab-LICENSE
+
+```
+S-Lab License 1.0  
+
+Copyright <YEAR> S-Lab
+Redistribution and use for non-commercial purpose in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+4. In the event that redistribution and/or use for commercial purpose in source or binary forms, with or without modification is required, please contact the contributor(s) of the work.
+
+```
+
+## setup.py
+
+```
+import os
+
+from setuptools import find_packages, setup
+
+version_file = "dover/version.py"
+
+
+def readme():
+    with open("README.md", encoding="utf-8") as f:
+        content = f.read()
+    return content
+
+
+def get_version():
+    with open(version_file, "r") as f:
+        exec(compile(f.read(), version_file, "exec"))
+    return locals()["__version__"]
+
+
+def get_requirements(filename="requirements.txt"):
+    here = os.path.dirname(os.path.realpath(__file__))
+    with open(os.path.join(here, filename), "r") as f:
+        requires = [line.replace("\n", "") for line in f.readlines()]
+    return requires
+
+
+setup(
+    name="dover",
+    version=get_version(),
+    description="Disentangled Video Quality Evaluator",
+    long_description=readme(),
+    long_description_content_type="text/markdown",
+    author="Teo (Timothy) Wu Hao Ning",
+    author_email="realtimothyhwu@gmail.com",
+    keywords="computer vision, video quality assessment",
+    url="https://github.com/twowu/dover",
+    include_package_data=True,
+    packages=find_packages(exclude=("examplar_data_labels", "figs")),
+    classifiers=[
+        "Development Status :: 4 - Beta",
+        "License :: OSI Approved :: Apache Software License",
+        "Operating System :: OS Independent",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.7",
+        "Programming Language :: Python :: 3.8",
+    ],
+    license="MIT License",
+    setup_requires=["numpy"],
+    install_requires=get_requirements(),
+    ext_modules=[],
+    cmdclass={},
+    zip_safe=False,
+)
+
+```
+
+## training_with_divide.py
+
+```
+import torch
+
+import cv2
+import random
+import os.path as osp
+import argparse
+from scipy.stats import spearmanr, pearsonr
+from scipy.stats.stats import kendalltau as kendallr
+import numpy as np
+from time import time
+from tqdm import tqdm
+import pickle
+import math
+import wandb
+import yaml
+from collections import OrderedDict
+
+from functools import reduce
+from thop import profile
+import copy
+
+
+import dover.models as models
+import dover.datasets as datasets
+
+
+
+def rank_loss(y_pred, y):
+    ranking_loss = torch.nn.functional.relu(
+        (y_pred - y_pred.t()) * torch.sign((y.t() - y))
+    )
+    scale = 1 + torch.max(ranking_loss)
+    return (
+        torch.sum(ranking_loss) / y_pred.shape[0] / (y_pred.shape[0] - 1) / scale
+    ).float()
+
+
+def gaussian(y, eps=1e-8):
+    return (y - y.mean()) / (y.std() + 1e-8)
+
+
+def plcc_loss(y_pred, y):
+    sigma_hat, m_hat = torch.std_mean(y_pred, unbiased=False)
+    y_pred = (y_pred - m_hat) / (sigma_hat + 1e-8)
+    sigma, m = torch.std_mean(y, unbiased=False)
+    y = (y - m) / (sigma + 1e-8)
+    loss0 = torch.nn.functional.mse_loss(y_pred, y) / 4
+    rho = torch.mean(y_pred * y)
+    loss1 = torch.nn.functional.mse_loss(rho * y_pred, y) / 4
+    return ((loss0 + loss1) / 2).float()
+
+
+def rescaled_l2_loss(y_pred, y):
+    y_pred_rs = (y_pred - y_pred.mean()) / y_pred.std()
+    y_rs = (y - y.mean()) / (y.std() + eps)
+    return torch.nn.functional.mse_loss(y_pred_rs, y_rs)
+
+
+def rplcc_loss(y_pred, y, eps=1e-8):
+    ## Literally (1 - PLCC) / 2
+    y_pred, y = gaussian(y_pred), gaussian(y)
+    cov = torch.sum(y_pred * y) / y_pred.shape[0]
+    # std = (torch.std(y_pred) + eps) * (torch.std(y) + eps)
+    return (1 - cov) / 2
+
+
+def self_similarity_loss(f, f_hat, f_hat_detach=False):
+    if f_hat_detach:
+        f_hat = f_hat.detach()
+    return 1 - torch.nn.functional.cosine_similarity(f, f_hat, dim=1).mean()
+
+
+def contrastive_similarity_loss(f, f_hat, f_hat_detach=False, eps=1e-8):
+    if f_hat_detach:
+        f_hat = f_hat.detach()
+    intra_similarity = torch.nn.functional.cosine_similarity(f, f_hat, dim=1).mean()
+    cross_similarity = torch.nn.functional.cosine_similarity(f, f_hat, dim=0).mean()
+    return (1 - intra_similarity) / (1 - cross_similarity + eps)
+
+
+def rescale(pr, gt=None):
+    if gt is None:
+        pr = (pr - np.mean(pr)) / np.std(pr)
+    else:
+        pr = ((pr - np.mean(pr)) / np.std(pr)) * np.std(gt) + np.mean(gt)
+    return pr
+
+
+sample_types = ["aesthetic", "technical"]
+
+
+def finetune_epoch(
+    ft_loader,
+    model,
+    model_ema,
+    optimizer,
+    scheduler,
+    device,
+    epoch=-1,
+    need_upsampled=False,
+    need_feat=False,
+    need_fused=False,
+    need_separate_sup=True,
+    plus_plus=True,
+):
+    model.train()
+    for i, data in enumerate(tqdm(ft_loader, desc=f"Training in epoch {epoch}")):
+        optimizer.zero_grad()
+        video = {}
+        for key in sample_types:
+            if key in data:
+                video[key] = data[key].to(device)
+
+        y = data["gt_label"].float().detach().to(device).unsqueeze(-1)
+
+        scores = model(video, inference=False, reduce_scores=False)
+        if len(scores) > 1:
+            y_pred = reduce(lambda x, y: x + y, scores)
+        else:
+            y_pred = scores[0]
+        y_pred = y_pred.mean((-3, -2, -1))
+
+        frame_inds = data["frame_inds"]
+
+
+        loss = 0  # p_loss + 0.3 * r_loss
+
+        if need_separate_sup:
+            p_loss_a = plcc_loss(scores[0].mean((-3, -2, -1)), y)
+            p_loss_b = plcc_loss(scores[1].mean((-3, -2, -1)), y)
+            r_loss_a = rank_loss(scores[0].mean((-3, -2, -1)), y)
+            r_loss_b = rank_loss(scores[1].mean((-3, -2, -1)), y)
+            loss += (
+                p_loss_a + p_loss_b + 0.3 * r_loss_a + 0.3 * r_loss_b
+            )  # + 0.2 * o_loss
+            wandb.log(
+                {
+                    "train/plcc_loss_a": p_loss_a.item(),
+                    "train/plcc_loss_b": p_loss_b.item(),
+                }
+            )
+            
+        if plus_plus:
+            if i == 0:
+                print("In DOVER++ training")
+            y_a = data["gt_label_a"].float().detach().to(device).unsqueeze(-1)
+            y_t = data["gt_label_t"].float().detach().to(device).unsqueeze(-1)
+            p_loss_a = plcc_loss(scores[0].mean((-3, -2, -1)), y_a)
+            p_loss_b = plcc_loss(scores[1].mean((-3, -2, -1)), y_t)
+            r_loss_a = rank_loss(scores[0].mean((-3, -2, -1)), y_a)
+            r_loss_b = rank_loss(scores[1].mean((-3, -2, -1)), y_t)
+            loss += 0.5 * (
+                p_loss_a + p_loss_b + 0.3 * r_loss_a + 0.3 * r_loss_b
+            )  # + 0.2 * o_loss
+            wandb.log(
+                {
+                    "train/plcc_loss_a": p_loss_a.item(),
+                    "train/plcc_loss_b": p_loss_b.item(),
+                }
+            )
+
+        wandb.log(
+            {"train/total_loss": loss.item(),}
+        )
+
+        loss.backward()
+        optimizer.step()
+        scheduler.step()
+
+        # ft_loader.dataset.refresh_hypers()
+
+        if model_ema is not None:
+            model_params = dict(model.named_parameters())
+            model_ema_params = dict(model_ema.named_parameters())
+            for k in model_params.keys():
+                model_ema_params[k].data.mul_(0.999).add_(
+                    model_params[k].data, alpha=1 - 0.999
+                )
+    model.eval()
+
+
+def profile_inference(inf_set, model, device):
+    video = {}
+    data = inf_set[0]
+    for key in sample_types:
+        if key in data:
+            video[key] = data[key].to(device).unsqueeze(0)
+    with torch.no_grad():
+
+        flops, params = profile(model, (video,))
+    print(
+        f"The FLOps of the Variant is {flops/1e9:.1f}G, with Params {params/1e6:.2f}M."
+    )
+
+
+def inference_set(
+    inf_loader,
+    model,
+    device,
+    best_,
+    save_model=False,
+    suffix="s",
+    save_name="divide",
+    save_type="head",
+):
+
+    results = []
+
+    best_s, best_p, best_k, best_r = best_
+
+    for i, data in enumerate(tqdm(inf_loader, desc="Validating")):
+        result = dict()
+        video, video_up = {}, {}
+        for key in sample_types:
+            if key in data:
+                video[key] = data[key].to(device)
+                ## Reshape into clips
+                b, c, t, h, w = video[key].shape
+                video[key] = (
+                    video[key]
+                    .reshape(
+                        b, c, data["num_clips"][key], t // data["num_clips"][key], h, w
+                    )
+                    .permute(0, 2, 1, 3, 4, 5)
+                    .reshape(
+                        b * data["num_clips"][key], c, t // data["num_clips"][key], h, w
+                    )
+                )
+            if key + "_up" in data:
+                video_up[key] = data[key + "_up"].to(device)
+                ## Reshape into clips
+                b, c, t, h, w = video_up[key].shape
+                video_up[key] = (
+                    video_up[key]
+                    .reshape(b, c, data["num_clips"], t // data["num_clips"], h, w)
+                    .permute(0, 2, 1, 3, 4, 5)
+                    .reshape(b * data["num_clips"], c, t // data["num_clips"], h, w)
+                )
+            # .unsqueeze(0)
+        with torch.no_grad():
+            result["pr_labels"] = model(video, reduce_scores=True).cpu().numpy()
+            if len(list(video_up.keys())) > 0:
+                result["pr_labels_up"] = model(video_up).cpu().numpy()
+
+        result["gt_label"] = data["gt_label"].item()
+        del video, video_up
+        results.append(result)
+
+    ## generate the demo video for video quality localization
+    gt_labels = [r["gt_label"] for r in results]
+    pr_labels = [np.mean(r["pr_labels"][:]) for r in results]
+    pr_labels = rescale(pr_labels, gt_labels)
+
+    s = spearmanr(gt_labels, pr_labels)[0]
+    p = pearsonr(gt_labels, pr_labels)[0]
+    k = kendallr(gt_labels, pr_labels)[0]
+    r = np.sqrt(((gt_labels - pr_labels) ** 2).mean())
+
+    wandb.log(
+        {
+            f"val_{suffix}/SRCC-{suffix}": s,
+            f"val_{suffix}/PLCC-{suffix}": p,
+            f"val_{suffix}/KRCC-{suffix}": k,
+            f"val_{suffix}/RMSE-{suffix}": r,
+        }
+    )
+
+    del results, result  # , video, video_up
+    torch.cuda.empty_cache()
+
+    if s + p > best_s + best_p and save_model:
+        state_dict = model.state_dict()
+
+        if save_type == "head":
+            head_state_dict = OrderedDict()
+            for key, v in state_dict.items():
+                if "head" in key:
+                    head_state_dict[key] = v
+            print("Following keys are saved (for head-only):", head_state_dict.keys())
+            torch.save(
+                {"state_dict": head_state_dict, "validation_results": best_,},
+                f"pretrained_weights/{save_name}_{suffix}_finetuned.pth",
+            )
+        else:
+            torch.save(
+                {"state_dict": state_dict, "validation_results": best_,},
+                f"pretrained_weights/{save_name}_{suffix}_finetuned.pth",
+            )
+
+    best_s, best_p, best_k, best_r = (
+        max(best_s, s),
+        max(best_p, p),
+        max(best_k, k),
+        min(best_r, r),
+    )
+
+    wandb.log(
+        {
+            f"val_{suffix}/best_SRCC-{suffix}": best_s,
+            f"val_{suffix}/best_PLCC-{suffix}": best_p,
+            f"val_{suffix}/best_KRCC-{suffix}": best_k,
+            f"val_{suffix}/best_RMSE-{suffix}": best_r,
+        }
+    )
+
+    print(
+        f"For {len(inf_loader)} videos, \nthe accuracy of the model: [{suffix}] is as follows:\n  SROCC: {s:.4f} best: {best_s:.4f} \n  PLCC:  {p:.4f} best: {best_p:.4f}  \n  KROCC: {k:.4f} best: {best_k:.4f} \n  RMSE:  {r:.4f} best: {best_r:.4f}."
+    )
+
+    return best_s, best_p, best_k, best_r
+
+    # torch.save(results, f'{args.save_dir}/results_{dataset.lower()}_s{32}*{32}_ens{args.famount}.pkl')
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-o", "--opt", type=str, default="divide.yml", help="the option file"
+    )
+
+    parser.add_argument(
+        "-t", "--train", type=str, default="train-dividemaxwell", help="training set"
+    )
+    
+    parser.add_argument(
+        "-v", "--val", type=str, default="val-dividemaxwell", help="training set"
+    )
+
+    args = parser.parse_args()
+    with open(args.opt, "r") as f:
+        opt = yaml.safe_load(f)
+    print(opt)
+
+    ## adaptively choose the device
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    ## defining model and loading checkpoint
+
+    bests_ = []
+
+    if opt.get("split_seed", -1) > 0:
+        num_splits = 10
+    else:
+        print("No random splits, follow default")
+        num_splits = 1
+
+
+    for split in range(num_splits):
+        model = getattr(models, opt["model"]["type"])(**opt["model"]["args"]).to(device)
+
+        train_datasets = {}
+        for key in opt["data"]:
+            if key.startswith("train"):
+                train_dataset = getattr(datasets, opt["data"][key]["type"])(
+                    opt["data"][key]["args"]
+                )
+                train_datasets[key] = train_dataset
+                print(len(train_dataset.video_infos))
+
+        train_loaders = {}
+        for key, train_dataset in train_datasets.items():
+            train_loaders[key] = torch.utils.data.DataLoader(
+                train_dataset,
+                batch_size=opt["batch_size"],
+                num_workers=opt["num_workers"],
+                shuffle=True,
+            )
+
+        val_datasets = {}
+        for key in opt["data"]:
+            if key.startswith("val"):
+                val_dataset = getattr(datasets, opt["data"][key]["type"])(
+                    opt["data"][key]["args"]
+                )
+                print(len(val_dataset.video_infos))
+                val_datasets[key] = val_dataset
+
+        val_loaders = {}
+        for key, val_dataset in val_datasets.items():
+            val_loaders[key] = torch.utils.data.DataLoader(
+                val_dataset,
+                batch_size=1,
+                num_workers=opt["num_workers"],
+                pin_memory=True,
+            )
+
+        run = wandb.init(
+            project=opt["wandb"]["project_name"],
+            name=opt["name"] + f"_divide_maxwell_train_split"
+            if num_splits > 1
+            else opt["name"],
+            reinit=True,
+            settings=wandb.Settings(start_method="thread"),
+        )
+
+        state_dict = torch.load(opt["test_load_path"], map_location=device)
+
+        head_removed_state_dict = OrderedDict()
+        for key, v in state_dict.items():
+            if "head" not in key:
+                head_removed_state_dict[key] = v
+
+        # Allowing empty head weight
+        model.load_state_dict(state_dict, strict=False)
+
+        if opt["ema"]:
+            from copy import deepcopy
+
+            model_ema = deepcopy(model)
+        else:
+            model_ema = None
+
+        # profile_inference(val_dataset, model, device)
+
+        # finetune the model
+
+        param_groups = []
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                param_groups += [
+                    {
+                        "params": value.parameters(),
+                        "lr": opt["optimizer"]["lr"]
+                        * opt["optimizer"]["backbone_lr_mult"],
+                    }
+                ]
+            else:
+                param_groups += [
+                    {"params": value.parameters(), "lr": opt["optimizer"]["lr"]}
+                ]
+
+        optimizer = torch.optim.AdamW(
+            lr=opt["optimizer"]["lr"],
+            params=param_groups,
+            weight_decay=opt["optimizer"]["wd"],
+        )
+        warmup_iter = 0
+        for train_loader in train_loaders.values():
+            warmup_iter += int(opt["warmup_epochs"] * len(train_loader))
+        max_iter = int((opt["num_epochs"] + opt["l_num_epochs"]) * len(train_loader))
+        lr_lambda = (
+            lambda cur_iter: cur_iter / warmup_iter
+            if cur_iter <= warmup_iter
+            else 0.5 * (1 + math.cos(math.pi * (cur_iter - warmup_iter) / max_iter))
+        )
+
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=lr_lambda,)
+
+        bests = {}
+        bests_n = {}
+        for key in val_loaders:
+            bests[key] = -1, -1, -1, 1000
+            bests_n[key] = -1, -1, -1, 1000
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                for param in value.parameters():
+                    param.requires_grad = False
+
+        for epoch in range(opt["l_num_epochs"]):
+            print(f"Linear Epoch {epoch}:")
+            for key, train_loader in train_loaders.items():
+                finetune_epoch(
+                    train_loader,
+                    model,
+                    model_ema,
+                    optimizer,
+                    scheduler,
+                    device,
+                    epoch,
+                    opt.get("need_upsampled", False),
+                    opt.get("need_feat", False),
+                    opt.get("need_fused", False),
+                )
+            for key in val_loaders:
+                bests[key] = inference_set(
+                    val_loaders[key],
+                    model_ema if model_ema is not None else model,
+                    device,
+                    bests[key],
+                    save_model=opt["save_model"],
+                    save_name=opt["name"] + "_head_" + args.train + f"_{split}",
+                    suffix=key + "_s",
+                )
+                if model_ema is not None:
+                    bests_n[key] = inference_set(
+                        val_loaders[key],
+                        model,
+                        device,
+                        bests_n[key],
+                        save_model=opt["save_model"],
+                        save_name=opt["name"]
+                        + "_head_"
+                        + args.train
+                        + f"_{split}",
+                        suffix=key + "_n",
+                    )
+                else:
+                    bests_n[key] = bests[key]
+
+        if opt["l_num_epochs"] >= 0:
+            for key in val_loaders:
+                print(
+                    f"""For the linear transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-s is as follows:
+                    SROCC: {bests[key][0]:.4f}
+                    PLCC:  {bests[key][1]:.4f}
+                    KROCC: {bests[key][2]:.4f}
+                    RMSE:  {bests[key][3]:.4f}."""
+                )
+
+                print(
+                    f"""For the linear transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-n is as follows:
+                    SROCC: {bests_n[key][0]:.4f}
+                    PLCC:  {bests_n[key][1]:.4f}
+                    KROCC: {bests_n[key][2]:.4f}
+                    RMSE:  {bests_n[key][3]:.4f}."""
+                )
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                for param in value.parameters():
+                    param.requires_grad = True
+
+        for epoch in range(opt["num_epochs"]):
+            print(f"End-to-end Epoch {epoch}:")
+            for key, train_loader in train_loaders.items():
+                finetune_epoch(
+                    train_loader,
+                    model,
+                    model_ema,
+                    optimizer,
+                    scheduler,
+                    device,
+                    epoch,
+                    opt.get("need_upsampled", False),
+                    opt.get("need_feat", False),
+                    opt.get("need_fused", False),
+                )
+            for key in val_loaders:
+                bests[key] = inference_set(
+                    val_loaders[key],
+                    model_ema if model_ema is not None else model,
+                    device,
+                    bests[key],
+                    save_model=opt["save_model"],
+                    save_name=opt["name"] + "_head_" + args.train + f"_{split}",
+                    suffix=key + "_s",
+                    save_type="full",
+                )
+                if model_ema is not None:
+                    bests_n[key] = inference_set(
+                        val_loaders[key],
+                        model,
+                        device,
+                        bests_n[key],
+                        save_model=opt["save_model"],
+                        save_name=opt["name"]
+                        + "_head_"
+                        + args.train
+                        + f"_{split}",
+                        suffix=key + "_n",
+                        save_type="full",
+                    )
+                else:
+                    bests_n[key] = bests[key]
+
+        if opt["num_epochs"] >= 0:
+            for key in val_loaders:
+                print(
+                    f"""For the end-to-end transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-s is as follows:
+                    SROCC: {bests[key][0]:.4f}
+                    PLCC:  {bests[key][1]:.4f}
+                    KROCC: {bests[key][2]:.4f}
+                    RMSE:  {bests[key][3]:.4f}."""
+                )
+
+                print(
+                    f"""For the end-to-end transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-n is as follows:
+                    SROCC: {bests_n[key][0]:.4f}
+                    PLCC:  {bests_n[key][1]:.4f}
+                    KROCC: {bests_n[key][2]:.4f}
+                    RMSE:  {bests_n[key][3]:.4f}."""
+                )
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                for param in value.parameters():
+                    param.requires_grad = True
+
+        run.finish()
+
+
+if __name__ == "__main__":
+    main()
+
+```
+
+## transfer_learning.py
+
+```
+import torch
+
+import cv2
+import random
+import os.path as osp
+import argparse
+from scipy.stats import spearmanr, pearsonr
+from scipy.stats.stats import kendalltau as kendallr
+import numpy as np
+from time import time
+from tqdm import tqdm
+import pickle
+import math
+import wandb
+import yaml
+from collections import OrderedDict
+
+from functools import reduce
+from thop import profile
+import copy
+
+
+import dover.models as models
+import dover.datasets as datasets
+
+
+def train_test_split(dataset_path, ann_file, ratio=0.8, seed=42):
+    random.seed(seed)
+    print(seed)
+    video_infos = []
+    with open(ann_file, "r") as fin:
+        for line in fin.readlines():
+            line_split = line.strip().split(",")
+            filename, _, _, label = line_split
+            label = float(label)
+            filename = osp.join(dataset_path, filename)
+            video_infos.append(dict(filename=filename, label=label))
+    random.shuffle(video_infos)
+    return (
+        video_infos[: int(ratio * len(video_infos))],
+        video_infos[int(ratio * len(video_infos)) :],
+    )
+
+
+def rank_loss(y_pred, y):
+    ranking_loss = torch.nn.functional.relu(
+        (y_pred - y_pred.t()) * torch.sign((y.t() - y))
+    )
+    scale = 1 + torch.max(ranking_loss)
+    return (
+        torch.sum(ranking_loss) / y_pred.shape[0] / (y_pred.shape[0] - 1) / scale
+    ).float()
+
+
+def gaussian(y, eps=1e-8):
+    return (y - y.mean()) / (y.std() + 1e-8)
+
+
+def plcc_loss(y_pred, y):
+    sigma_hat, m_hat = torch.std_mean(y_pred, unbiased=False)
+    y_pred = (y_pred - m_hat) / (sigma_hat + 1e-8)
+    sigma, m = torch.std_mean(y, unbiased=False)
+    y = (y - m) / (sigma + 1e-8)
+    loss0 = torch.nn.functional.mse_loss(y_pred, y) / 4
+    rho = torch.mean(y_pred * y)
+    loss1 = torch.nn.functional.mse_loss(rho * y_pred, y) / 4
+    return ((loss0 + loss1) / 2).float()
+
+
+def rescaled_l2_loss(y_pred, y):
+    y_pred_rs = (y_pred - y_pred.mean()) / y_pred.std()
+    y_rs = (y - y.mean()) / (y.std() + eps)
+    return torch.nn.functional.mse_loss(y_pred_rs, y_rs)
+
+
+def rplcc_loss(y_pred, y, eps=1e-8):
+    ## Literally (1 - PLCC) / 2
+    y_pred, y = gaussian(y_pred), gaussian(y)
+    cov = torch.sum(y_pred * y) / y_pred.shape[0]
+    # std = (torch.std(y_pred) + eps) * (torch.std(y) + eps)
+    return (1 - cov) / 2
+
+
+def self_similarity_loss(f, f_hat, f_hat_detach=False):
+    if f_hat_detach:
+        f_hat = f_hat.detach()
+    return 1 - torch.nn.functional.cosine_similarity(f, f_hat, dim=1).mean()
+
+
+def contrastive_similarity_loss(f, f_hat, f_hat_detach=False, eps=1e-8):
+    if f_hat_detach:
+        f_hat = f_hat.detach()
+    intra_similarity = torch.nn.functional.cosine_similarity(f, f_hat, dim=1).mean()
+    cross_similarity = torch.nn.functional.cosine_similarity(f, f_hat, dim=0).mean()
+    return (1 - intra_similarity) / (1 - cross_similarity + eps)
+
+
+def rescale(pr, gt=None):
+    if gt is None:
+        pr = (pr - np.mean(pr)) / np.std(pr)
+    else:
+        pr = ((pr - np.mean(pr)) / np.std(pr)) * np.std(gt) + np.mean(gt)
+    return pr
+
+
+sample_types = ["aesthetic", "technical"]
+
+
+def finetune_epoch(
+    ft_loader,
+    model,
+    model_ema,
+    optimizer,
+    scheduler,
+    device,
+    epoch=-1,
+    need_upsampled=False,
+    need_feat=False,
+    need_fused=False,
+    need_separate_sup=True,
+):
+    model.train()
+    for i, data in enumerate(tqdm(ft_loader, desc=f"Training in epoch {epoch}")):
+        optimizer.zero_grad()
+        video = {}
+        for key in sample_types:
+            if key in data:
+                video[key] = data[key].to(device)
+
+        y = data["gt_label"].float().detach().to(device).unsqueeze(-1)
+
+        scores = model(video, inference=False, reduce_scores=False)
+        if len(scores) > 1:
+            y_pred = reduce(lambda x, y: x + y, scores)
+        else:
+            y_pred = scores[0]
+        y_pred = y_pred.mean((-3, -2, -1))
+
+        frame_inds = data["frame_inds"]
+
+
+        loss = 0  # p_loss + 0.3 * r_loss
+
+        if need_separate_sup:
+            p_loss_a = plcc_loss(scores[0].mean((-3, -2, -1)), y)
+            p_loss_b = plcc_loss(scores[1].mean((-3, -2, -1)), y)
+            r_loss_a = rank_loss(scores[0].mean((-3, -2, -1)), y)
+            r_loss_b = rank_loss(scores[1].mean((-3, -2, -1)), y)
+            loss += (
+                p_loss_a + p_loss_b + 0.3 * r_loss_a + 0.3 * r_loss_b
+            )  # + 0.2 * o_loss
+            wandb.log(
+                {
+                    "train/plcc_loss_a": p_loss_a.item(),
+                    "train/plcc_loss_b": p_loss_b.item(),
+                }
+            )
+
+        wandb.log(
+            {"train/total_loss": loss.item(),}
+        )
+
+        loss.backward()
+        optimizer.step()
+        scheduler.step()
+
+        # ft_loader.dataset.refresh_hypers()
+
+        if model_ema is not None:
+            model_params = dict(model.named_parameters())
+            model_ema_params = dict(model_ema.named_parameters())
+            for k in model_params.keys():
+                model_ema_params[k].data.mul_(0.999).add_(
+                    model_params[k].data, alpha=1 - 0.999
+                )
+    model.eval()
+
+
+def profile_inference(inf_set, model, device):
+    video = {}
+    data = inf_set[0]
+    for key in sample_types:
+        if key in data:
+            video[key] = data[key].to(device).unsqueeze(0)
+    with torch.no_grad():
+
+        flops, params = profile(model, (video,))
+    print(
+        f"The FLOps of the Variant is {flops/1e9:.1f}G, with Params {params/1e6:.2f}M."
+    )
+
+
+def inference_set(
+    inf_loader,
+    model,
+    device,
+    best_,
+    save_model=False,
+    suffix="s",
+    save_name="divide",
+    save_type="head",
+):
+
+    results = []
+
+    best_s, best_p, best_k, best_r = best_
+
+    for i, data in enumerate(tqdm(inf_loader, desc="Validating")):
+        result = dict()
+        video, video_up = {}, {}
+        for key in sample_types:
+            if key in data:
+                video[key] = data[key].to(device)
+                ## Reshape into clips
+                b, c, t, h, w = video[key].shape
+                video[key] = (
+                    video[key]
+                    .reshape(
+                        b, c, data["num_clips"][key], t // data["num_clips"][key], h, w
+                    )
+                    .permute(0, 2, 1, 3, 4, 5)
+                    .reshape(
+                        b * data["num_clips"][key], c, t // data["num_clips"][key], h, w
+                    )
+                )
+            if key + "_up" in data:
+                video_up[key] = data[key + "_up"].to(device)
+                ## Reshape into clips
+                b, c, t, h, w = video_up[key].shape
+                video_up[key] = (
+                    video_up[key]
+                    .reshape(b, c, data["num_clips"], t // data["num_clips"], h, w)
+                    .permute(0, 2, 1, 3, 4, 5)
+                    .reshape(b * data["num_clips"], c, t // data["num_clips"], h, w)
+                )
+            # .unsqueeze(0)
+        with torch.no_grad():
+            result["pr_labels"] = model(video, reduce_scores=True).cpu().numpy()
+            if len(list(video_up.keys())) > 0:
+                result["pr_labels_up"] = model(video_up).cpu().numpy()
+
+        result["gt_label"] = data["gt_label"].item()
+        del video, video_up
+        results.append(result)
+
+    ## generate the demo video for video quality localization
+    gt_labels = [r["gt_label"] for r in results]
+    pr_labels = [np.mean(r["pr_labels"][:]) for r in results]
+    pr_labels = rescale(pr_labels, gt_labels)
+
+    s = spearmanr(gt_labels, pr_labels)[0]
+    p = pearsonr(gt_labels, pr_labels)[0]
+    k = kendallr(gt_labels, pr_labels)[0]
+    r = np.sqrt(((gt_labels - pr_labels) ** 2).mean())
+
+    wandb.log(
+        {
+            f"val_{suffix}/SRCC-{suffix}": s,
+            f"val_{suffix}/PLCC-{suffix}": p,
+            f"val_{suffix}/KRCC-{suffix}": k,
+            f"val_{suffix}/RMSE-{suffix}": r,
+        }
+    )
+
+    del results, result  # , video, video_up
+    torch.cuda.empty_cache()
+
+    if s + p > best_s + best_p and save_model:
+        state_dict = model.state_dict()
+
+        if save_type == "head":
+            head_state_dict = OrderedDict()
+            for key, v in state_dict.items():
+                if "head" in key:
+                    head_state_dict[key] = v
+            print("Following keys are saved (for head-only):", head_state_dict.keys())
+            torch.save(
+                {"state_dict": head_state_dict, "validation_results": best_,},
+                f"pretrained_weights/{save_name}_{suffix}_finetuned.pth",
+            )
+        else:
+            torch.save(
+                {"state_dict": state_dict, "validation_results": best_,},
+                f"pretrained_weights/{save_name}_{suffix}_finetuned.pth",
+            )
+
+    best_s, best_p, best_k, best_r = (
+        max(best_s, s),
+        max(best_p, p),
+        max(best_k, k),
+        min(best_r, r),
+    )
+
+    wandb.log(
+        {
+            f"val_{suffix}/best_SRCC-{suffix}": best_s,
+            f"val_{suffix}/best_PLCC-{suffix}": best_p,
+            f"val_{suffix}/best_KRCC-{suffix}": best_k,
+            f"val_{suffix}/best_RMSE-{suffix}": best_r,
+        }
+    )
+
+    print(
+        f"For {len(inf_loader)} videos, \nthe accuracy of the model: [{suffix}] is as follows:\n  SROCC: {s:.4f} best: {best_s:.4f} \n  PLCC:  {p:.4f} best: {best_p:.4f}  \n  KROCC: {k:.4f} best: {best_k:.4f} \n  RMSE:  {r:.4f} best: {best_r:.4f}."
+    )
+
+    return best_s, best_p, best_k, best_r
+
+    # torch.save(results, f'{args.save_dir}/results_{dataset.lower()}_s{32}*{32}_ens{args.famount}.pkl')
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-o", "--opt", type=str, default="dover.yml", help="the option file"
+    )
+
+    parser.add_argument(
+        "-t", "--target_set", type=str, default="val-maxwell", help="target_set"
+    )
+
+    args = parser.parse_args()
+    with open(args.opt, "r") as f:
+        opt = yaml.safe_load(f)
+    print(opt)
+
+    ## adaptively choose the device
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    ## defining model and loading checkpoint
+
+    bests_ = []
+
+    if opt.get("split_seed", -1) > 0:
+        num_splits = 10
+    else:
+        num_splits = 1
+
+    print(opt["split_seed"])
+
+    for split in range(10):
+        model = getattr(models, opt["model"]["type"])(**opt["model"]["args"]).to(device)
+        if opt.get("split_seed", -1) > 0:
+            opt["data"]["train"] = copy.deepcopy(opt["data"][args.target_set])
+            opt["data"]["eval"] = copy.deepcopy(opt["data"][args.target_set])
+
+            split_duo = train_test_split(
+                opt["data"][args.target_set]["args"]["data_prefix"],
+                opt["data"][args.target_set]["args"]["anno_file"],
+                seed=opt["split_seed"] * (split + 1),
+            )
+            (
+                opt["data"]["train"]["args"]["anno_file"],
+                opt["data"]["eval"]["args"]["anno_file"],
+            ) = split_duo
+            opt["data"]["train"]["args"]["sample_types"]["technical"]["num_clips"] = 1
+
+        train_datasets = {}
+        for key in opt["data"]:
+            if key.startswith("train"):
+                train_dataset = getattr(datasets, opt["data"][key]["type"])(
+                    opt["data"][key]["args"]
+                )
+                train_datasets[key] = train_dataset
+                print(len(train_dataset.video_infos))
+
+        train_loaders = {}
+        for key, train_dataset in train_datasets.items():
+            train_loaders[key] = torch.utils.data.DataLoader(
+                train_dataset,
+                batch_size=opt["batch_size"],
+                num_workers=opt["num_workers"],
+                shuffle=True,
+            )
+
+        val_datasets = {}
+        for key in opt["data"]:
+            if key.startswith("eval"):
+                val_dataset = getattr(datasets, opt["data"][key]["type"])(
+                    opt["data"][key]["args"]
+                )
+                print(len(val_dataset.video_infos))
+                val_datasets[key] = val_dataset
+
+        val_loaders = {}
+        for key, val_dataset in val_datasets.items():
+            val_loaders[key] = torch.utils.data.DataLoader(
+                val_dataset,
+                batch_size=1,
+                num_workers=opt["num_workers"],
+                pin_memory=True,
+            )
+
+        run = wandb.init(
+            project=opt["wandb"]["project_name"],
+            name=opt["name"] + f"_target_{args.target_set}_split_{split}"
+            if num_splits > 1
+            else opt["name"],
+            reinit=True,
+            settings=wandb.Settings(start_method="thread"),
+        )
+
+        state_dict = torch.load(opt["test_load_path"], map_location=device)
+
+        head_removed_state_dict = OrderedDict()
+        for key, v in state_dict.items():
+            if "head" not in key:
+                head_removed_state_dict[key] = v
+
+        # Allowing empty head weight
+        model.load_state_dict(state_dict, strict=False)
+
+        if opt["ema"]:
+            from copy import deepcopy
+
+            model_ema = deepcopy(model)
+        else:
+            model_ema = None
+
+        # profile_inference(val_dataset, model, device)
+
+        # finetune the model
+
+        param_groups = []
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                param_groups += [
+                    {
+                        "params": value.parameters(),
+                        "lr": opt["optimizer"]["lr"]
+                        * opt["optimizer"]["backbone_lr_mult"],
+                    }
+                ]
+            else:
+                param_groups += [
+                    {"params": value.parameters(), "lr": opt["optimizer"]["lr"]}
+                ]
+
+        optimizer = torch.optim.AdamW(
+            lr=opt["optimizer"]["lr"],
+            params=param_groups,
+            weight_decay=opt["optimizer"]["wd"],
+        )
+        warmup_iter = 0
+        for train_loader in train_loaders.values():
+            warmup_iter += int(opt["warmup_epochs"] * len(train_loader))
+        max_iter = int((opt["num_epochs"] + opt["l_num_epochs"]) * len(train_loader))
+        lr_lambda = (
+            lambda cur_iter: cur_iter / warmup_iter
+            if cur_iter <= warmup_iter
+            else 0.5 * (1 + math.cos(math.pi * (cur_iter - warmup_iter) / max_iter))
+        )
+
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=lr_lambda,)
+
+        bests = {}
+        bests_n = {}
+        for key in val_loaders:
+            bests[key] = -1, -1, -1, 1000
+            bests_n[key] = -1, -1, -1, 1000
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                for param in value.parameters():
+                    param.requires_grad = False
+
+        for epoch in range(opt["l_num_epochs"]):
+            print(f"Linear Epoch {epoch}:")
+            for key, train_loader in train_loaders.items():
+                finetune_epoch(
+                    train_loader,
+                    model,
+                    model_ema,
+                    optimizer,
+                    scheduler,
+                    device,
+                    epoch,
+                    opt.get("need_upsampled", False),
+                    opt.get("need_feat", False),
+                    opt.get("need_fused", False),
+                )
+            for key in val_loaders:
+                bests[key] = inference_set(
+                    val_loaders[key],
+                    model_ema if model_ema is not None else model,
+                    device,
+                    bests[key],
+                    save_model=opt["save_model"],
+                    save_name=opt["name"] + "_head_" + args.target_set + f"_{split}",
+                    suffix=key + "_s",
+                )
+                if model_ema is not None:
+                    bests_n[key] = inference_set(
+                        val_loaders[key],
+                        model,
+                        device,
+                        bests_n[key],
+                        save_model=opt["save_model"],
+                        save_name=opt["name"]
+                        + "_head_"
+                        + args.target_set
+                        + f"_{split}",
+                        suffix=key + "_n",
+                    )
+                else:
+                    bests_n[key] = bests[key]
+
+        if opt["l_num_epochs"] >= 0:
+            for key in val_loaders:
+                print(
+                    f"""For the linear transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-s is as follows:
+                    SROCC: {bests[key][0]:.4f}
+                    PLCC:  {bests[key][1]:.4f}
+                    KROCC: {bests[key][2]:.4f}
+                    RMSE:  {bests[key][3]:.4f}."""
+                )
+
+                print(
+                    f"""For the linear transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-n is as follows:
+                    SROCC: {bests_n[key][0]:.4f}
+                    PLCC:  {bests_n[key][1]:.4f}
+                    KROCC: {bests_n[key][2]:.4f}
+                    RMSE:  {bests_n[key][3]:.4f}."""
+                )
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                for param in value.parameters():
+                    param.requires_grad = True
+
+        for epoch in range(opt["num_epochs"]):
+            print(f"End-to-end Epoch {epoch}:")
+            for key, train_loader in train_loaders.items():
+                finetune_epoch(
+                    train_loader,
+                    model,
+                    model_ema,
+                    optimizer,
+                    scheduler,
+                    device,
+                    epoch,
+                    opt.get("need_upsampled", False),
+                    opt.get("need_feat", False),
+                    opt.get("need_fused", False),
+                )
+            for key in val_loaders:
+                bests[key] = inference_set(
+                    val_loaders[key],
+                    model_ema if model_ema is not None else model,
+                    device,
+                    bests[key],
+                    save_model=opt["save_model"],
+                    save_name=opt["name"] + "_head_" + args.target_set + f"_{split}",
+                    suffix=key + "_s",
+                    save_type="full",
+                )
+                if model_ema is not None:
+                    bests_n[key] = inference_set(
+                        val_loaders[key],
+                        model,
+                        device,
+                        bests_n[key],
+                        save_model=opt["save_model"],
+                        save_name=opt["name"]
+                        + "_head_"
+                        + args.target_set
+                        + f"_{split}",
+                        suffix=key + "_n",
+                        save_type="full",
+                    )
+                else:
+                    bests_n[key] = bests[key]
+
+        if opt["num_epochs"] >= 0:
+            for key in val_loaders:
+                print(
+                    f"""For the end-to-end transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-s is as follows:
+                    SROCC: {bests[key][0]:.4f}
+                    PLCC:  {bests[key][1]:.4f}
+                    KROCC: {bests[key][2]:.4f}
+                    RMSE:  {bests[key][3]:.4f}."""
+                )
+
+                print(
+                    f"""For the end-to-end transfer process on {key} with {len(val_loaders[key])} videos,
+                    the best validation accuracy of the model-n is as follows:
+                    SROCC: {bests_n[key][0]:.4f}
+                    PLCC:  {bests_n[key][1]:.4f}
+                    KROCC: {bests_n[key][2]:.4f}
+                    RMSE:  {bests_n[key][3]:.4f}."""
+                )
+
+        for key, value in dict(model.named_children()).items():
+            if "backbone" in key:
+                for param in value.parameters():
+                    param.requires_grad = True
+
+        run.finish()
+
+
+if __name__ == "__main__":
+    main()
+
+```
+
+## README.md
+
+```
+# DOVER
+
+Official Code for [ICCV2023] Paper *"Exploring Video Quality Assessment on User Generated Contents from Aesthetic and Technical Perspectives"*. 
+Official Code, Demo, Weights for the [Disentangled Objective Video Quality Evaluator (DOVER)](arxiv.org/abs/2211.04894).
+
+- 22 Nov, 2023: We upload weights of [DOVER](https://huggingface.co/teowu/DOVER/resolve/main/DOVER.pth?download=true) and [DOVER++](https://huggingface.co/teowu/DOVER/resolve/main/DOVER_plus_plus.pth?download=true) to Hugging Face models.
+- 21 Nov, 2023: The release note of [DIVIDE database](get_divide_dataset/) is updated. 
+- 1 Aug, 2023: ONNX conversion script for DOVER has been released. Short tip: after installation, run [this](https://github.com/VQAssessment/DOVER/blob/master/convert_to_onnx.py) and then [this](https://github.com/VQAssessment/DOVER/blob/master/onnx_inference.py).
+- 17 Jul, 2023: DOVER has been accepted by ICCV2023.
+- 9 Feb, 2023: **DOVER-Mobile** is available! Evaluate on CPU with Very High Speed!
+- 16 Jan, 2023: Full Training Code Available (include LVBS). See below.
+- 10 Dec, 2022: Now the evaluation tool can directly predict a fused score for any video. See [here](https://github.com/QualityAssessment/DOVER#new-get-the-fused-quality-score-for-use).
+
+
+![visitors](https://visitor-badge.laobi.icu/badge?page_id=teowu/DOVER) [![](https://img.shields.io/github/stars/QualityAssessment/DOVER)](https://github.com/QualityAssessment/DOVER)
+[![State-of-the-Art](https://cdn.rawgit.com/sindresorhus/awesome/d7305f38d29fed78fa85652e3a63e154dd8e8829/media/badge.svg)](https://github.com/QualityAssessment/DOVER)
+<a href="https://colab.research.google.com/github/taskswithcode/DOVER/blob/master/TWCDOVER.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="google colab logo"></a> 
+
+
+
+**DOVER** Pseudo-labelled Quality scores of [Kinetics-400](https://www.deepmind.com/open-source/kinetics): [CSV](https://github.com/QualityAssessment/DOVER/raw/master/dover_predictions/kinetics_400_1.csv)
+
+**DOVER** Pseudo-labelled Quality scores of [YFCC-100M](http://projects.dfki.uni-kl.de/yfcc100m/): [CSV](https://github.com/QualityAssessment/DOVER/raw/master/dover_predictions/yfcc_100m_1.csv)
+
+
+[![PWC](https://img.shields.io/endpoint.svg?url=https://paperswithcode.com/badge/disentangling-aesthetic-and-technical-effects/video-quality-assessment-on-konvid-1k)](https://paperswithcode.com/sota/video-quality-assessment-on-konvid-1k?p=disentangling-aesthetic-and-technical-effects)
+[![PWC](https://img.shields.io/endpoint.svg?url=https://paperswithcode.com/badge/disentangling-aesthetic-and-technical-effects/video-quality-assessment-on-live-fb-lsvq)](https://paperswithcode.com/sota/video-quality-assessment-on-live-fb-lsvq?p=disentangling-aesthetic-and-technical-effects)
+[![PWC](https://img.shields.io/endpoint.svg?url=https://paperswithcode.com/badge/disentangling-aesthetic-and-technical-effects/video-quality-assessment-on-live-vqc)](https://paperswithcode.com/sota/video-quality-assessment-on-live-vqc?p=disentangling-aesthetic-and-technical-effects)
+[![PWC](https://img.shields.io/endpoint.svg?url=https://paperswithcode.com/badge/disentangling-aesthetic-and-technical-effects/video-quality-assessment-on-youtube-ugc)](https://paperswithcode.com/sota/video-quality-assessment-on-youtube-ugc?p=disentangling-aesthetic-and-technical-effects)
+
+
+![Fig](figs/in_the_wild_on_kinetics.png)
+
+Corresponding video results can be found [here](https://github.com/QualityAssessment/DOVER/tree/master/figs).
+
+
+
+
+## Introduction
+
+
+*In-the-wild UGC-VQA is entangled by aesthetic and technical perspectives, which may result in different opinions on the term **QUALITY**.*
+
+![Fig](figs/problem_definition.png)
+
+### the proposed DOVER
+
+*This inspires us to propose a simple and effective way to disengtangle the two perspectives from **EXISTING** UGC-VQA datasets.*
+
+![Fig](figs/approach.png)
+
+### DOVER or DOVER-Mobile
+
+DOVER-Mobile changes the backbone of two branches in DOVER into 'convnext_v2_femto' (inflated). The whole DOVER-Mobile has only **9.86M** (5.7x less than DOVER) parameters, **52.3GFLops** (5.4x less than DOVER), and less than **1.9GB graphic memory cost** (3.1x less than DOVER) during inference.
+
+The speed on CPU is also much faster (**1.4s** vs 3.6s per video, on our test environment).
+
+Results comparison:
+|  Metric: PLCC    | KoNViD-1k | LIVE-VQC | LSVQ_test | LSVQ_1080p | Speed on CPU |
+| ----  |    ----   |   ----  |      ----     |   ----  | ---- |
+| [**DOVER**](https://github.com/QualityAssessment/DOVER/releases/download/v0.1.0/DOVER.pth) | 0.883 | 0.854 | 0.889 | 0.830 | 3.6s |
+| [**DOVER-Mobile**](https://github.com/QualityAssessment/DOVER/releases/download/v0.5.0/DOVER-Mobile.pth) | 0.853 | 0.835 | 0.867 | 0.802 | **1.4s**:rocket: |
+| BVQA (Li *et al*, TCSVT 2022) | 0.839 | 0.824 | 0.854 | 0.791 | >300s |
+| Patch-VQ (Ying *et al, CVPR 2021) | 0.795 | 0.807 | 0.828 | 0.739 | >100s |
+
+To switch to DOVER-Mobile, please add '-o dover-mobile.yml' at the end of any of following scripts (train, test, validate).
+
+
+## Install
+
+The repository can be installed via the following commands:
+'''shell
+git clone https://github.com/QualityAssessment/DOVER.git 
+cd DOVER 
+pip install -e .  
+mkdir pretrained_weights 
+cd pretrained_weights 
+wget https://github.com/QualityAssessment/DOVER/releases/download/v0.1.0/DOVER.pth 
+wget https://github.com/QualityAssessment/DOVER/releases/download/v0.5.0/DOVER-Mobile.pth
+cd ..
+'''
+
+## Tip to Download LSVQ
+
+'''python
+import os, glob
+
+snapshot_download("teowu/LSVQ-videos", repo_type="dataset", local_dir="./", local_dir_use_symlinks=False)
+
+gz_files = glob.glob("*.tar.gz")
+
+for gz_file in gz_files:
+    print(gz_file)
+    os.system("tar -xzf {}".format(gz_file))
+'''
+
+## Evaluation: Judge the Quality of Any Video
+
+### New! ONNX Conversion is available
+
+We have now supported to convert to ONNX, which can easily be deployed to a wide range of devices.
+
+After the installation above, you can do this with a single step:
+
+'''shell
+python convert_to_onnx.py
+'''
+
+You may infer with ONNX as follows.
+
+'''shell
+python onnx_inference.py -v ./demo/17734.mp4
+'''
+
+
+### Try on Demos
+
+
+
+You can run a single command to judge the quality of the demo videos in comparison with videos in VQA datasets. 
+
+'''shell
+    python evaluate_one_video.py -v ./demo/17734.mp4 -f
+'''
+
+or 
+
+'''shell
+    python evaluate_one_video.py -v ./demo/1724.mp4 -f
+'''
+
+You can also remove the '-f' to get the relative aesthetic and technical ranks in common UGC-VQA databases. 
+
+
+### Evaluate on your customized videos
+
+
+Or choose any video you like to predict its quality:
+
+
+'''shell
+    python evaluate_one_video.py -v $YOUR_SPECIFIED_VIDEO_PATH$ -f
+'''
+
+### Outputs
+
+#### ITU-Standarized Overall Video Quality Score
+
+The script can directly score the video's overall quality (considering both perspectives) between [0,1].
+
+'''shell
+    python evaluate_one_video.py -v $YOUR_SPECIFIED_VIDEO_PATH$
+'''
+
+The final output score is normalized and converted via ITU standards.
+
+#### Old-Behaviour: Relative Aesthetic/Technical Ranks
+
+You should get some outputs as follows if you remove the '-f'. As different datasets have different scales, an absolute video quality score is useless, but the comparison on both **aesthetic** and **technical quality** between the input video and all videos in specific sets are good indicators for how good the quality of the video is.
+
+In the current version, you can get the analysis of the video's quality as follows (the normalized scores are following 'N(0,1)', so you can expect scores > 0 are related to better quality).
+
+
+'''
+Compared with all videos in the LIVE_VQC dataset:
+-- the technical quality of video [./demo/17734.mp4] is better than 43% of videos, with normalized score 0.10.
+-- the aesthetic quality of video [./demo/17734.mp4] is better than 64% of videos, with normalized score 0.51.
+Compared with all videos in the KoNViD-1k dataset:
+-- the technical quality of video [./demo/17734.mp4] is better than 75% of videos, with normalized score 0.77.
+-- the aesthetic quality of video [./demo/17734.mp4] is better than 91% of videos, with normalized score 1.21.
+Compared with all videos in the LSVQ_Test dataset:
+-- the technical quality of video [./demo/17734.mp4] is better than 69% of videos, with normalized score 0.59.
+-- the aesthetic quality of video [./demo/17734.mp4] is better than 79% of videos, with normalized score 0.85.
+Compared with all videos in the LSVQ_1080P dataset:
+-- the technical quality of video [./demo/17734.mp4] is better than 53% of videos, with normalized score 0.25.
+-- the aesthetic quality of video [./demo/17734.mp4] is better than 54% of videos, with normalized score 0.25.
+Compared with all videos in the YouTube_UGC dataset:
+-- the technical quality of video [./demo/17734.mp4] is better than 71% of videos, with normalized score 0.65.
+-- the aesthetic quality of video [./demo/17734.mp4] is better than 80% of videos, with normalized score 0.86.
+'''
+
+
+## Evaluate on a Set of Unlabelled Videos
+
+
+'''shell
+    python evaluate_a_set_of_videos.py -in $YOUR_SPECIFIED_DIR$ -out $OUTPUT_CSV_PATH$
+'''
+
+The results are stored as '.csv' files in dover_predictions in your 'OUTPUT_CSV_PATH'.
+
+Please feel free to use DOVER to pseudo-label your non-quality video datasets.
+
+
+## Data Preparation
+
+We have already converted the labels for most popular datasets you will need for Blind Video Quality Assessment,
+and the download links for the **videos** are as follows:
+
+:book: LSVQ: [Github](https://github.com/baidut/PatchVQ)
+
+:book: KoNViD-1k: [Official Site](http://database.mmsp-kn.de/konvid-1k-database.html)
+
+:book: LIVE-VQC: [Official Site](http://live.ece.utexas.edu/research/LIVEVQC)
+
+:book: YouTube-UGC: [Official Site](https://media.withyoutube.com)
+
+*(Please contact the original authors if the download links were unavailable.)*
+
+After downloading, kindly put them under the '../datasets' or anywhere but remember to change the 'data_prefix' respectively in the [config file](dover.yml).
+
+
+## Dataset-wise Default Inference
+
+To test the pre-trained DOVER on multiple datasets, please run the following shell command:
+
+'''shell
+    python default_infer.py
+'''
+
+# Training: Adapt DOVER to your video quality dataset!
+
+Now you can employ ***head-only/end-to-end transfer*** of DOVER to get dataset-specific VQA prediction heads. 
+
+We still recommend **head-only** transfer. As we have evaluated in the paper, this method has very similar performance with *end-to-end transfer* (usually 1%~2% difference), but will require **much less** GPU memory, as follows:
+
+'''shell
+    python transfer_learning.py -t $YOUR_SPECIFIED_DATASET_NAME$
+'''
+
+For existing public datasets, type the following commands for respective ones:
+
+- 'python transfer_learning.py -t val-kv1k' for KoNViD-1k.
+- 'python transfer_learning.py -t val-ytugc' for YouTube-UGC.
+- 'python transfer_learning.py -t val-cvd2014' for CVD2014.
+- 'python transfer_learning.py -t val-livevqc' for LIVE-VQC.
+
+
+As the backbone will not be updated here, the checkpoint saving process will only save the regression heads with only '398KB' file size (compared with '200+MB' size of the full model). To use it, simply replace the head weights with the official weights [DOVER.pth](https://github.com/teowu/DOVER/releases/download/v0.1.0/DOVER.pth).
+
+We also support ***end-to-end*** fine-tune right now (by modifying the 'num_epochs: 0' to 'num_epochs: 15' in './dover.yml'). It will require more memory cost and more storage cost for the weights (with full parameters) saved, but will result in optimal accuracy.
+
+Fine-tuning curves by authors can be found here: [Official Curves](https://wandb.ai/timothyhwu/DOVER) for reference.
+
+
+## Visualization
+
+### Divergence Maps
+
+Please follow the instructions in [Generate_Divergence_Maps_and_gMAD.ipynb](Generate_Divergence_Maps_and_gMAD.ipynb) to generate them.
+You can also get to visualize the videos (but you need to download the data first).
+
+### WandB Training and Evaluation Curves
+
+You can be monitoring your results on WandB!
+Though training codes will only be released upon the paper's acceptance, you may consider to modify the [FAST-VQA's fine-tuning scripts](https://github.com/teowu/FAST-VQA-and-FasterVQA/blob/dev/split_train.py) as we have done to reproduce the results.
+
+Or, just take a look at our training curves that are made public: 
+
+[Official Curves](https://wandb.ai/timothyhwu/DOVER)
+
+and welcome to reproduce them!
+
+
+## Acknowledgement
+
+Thanks for every participant of the subjective studies!
+
+## Citation
+
+Should you find our work interesting and would like to cite it, please feel free to add these in your references! 
+
+
+'''bibtex
+%fastvqa
+@inproceedings{wu2022fastvqa,
+  title={FAST-VQA: Efficient End-to-end Video Quality Assessment with Fragment Sampling},
+  author={Wu, Haoning and Chen, Chaofeng and Hou, Jingwen and Liao, Liang and Wang, Annan and Sun, Wenxiu and Yan, Qiong and Lin, Weisi},
+  booktitle ={Proceedings of European Conference of Computer Vision (ECCV)},
+  year={2022}
+}
+
+%dover
+@inproceedings{wu2023dover,
+      title={Exploring Video Quality Assessment on User Generated Contents from Aesthetic and Technical Perspectives}, 
+      author={Wu, Haoning and Zhang, Erli and Liao, Liang and Chen, Chaofeng and Hou, Jingwen Hou and Wang, Annan and Sun, Wenxiu Sun and Yan, Qiong and Lin, Weisi},
+      year={2023},
+      booktitle={International Conference on Computer Vision (ICCV)},
+}
+
+
+@misc{end2endvideoqualitytool,
+  title = {Open Source Deep End-to-End Video Quality Assessment Toolbox},
+  author = {Wu, Haoning},
+  year = {2022},
+  url = {http://github.com/timothyhtimothy/fast-vqa}
+}
+'''
+
+```
+
+## requirements.txt
+
+```
+torch~=1.13
+torchvision
+opencv-python
+decord
+matplotlib
+scipy
+numpy
+tqdm
+timm
+einops
+wandb
+scikit-video
+thop==0.0.31-2005241907
+onnx
+
+```
+
+## onnx_inference.py
+
+```
+import torch
+
+import argparse
+import pickle as pkl
+
+import decord
+import numpy as np
+import yaml
+
+import onnxruntime as ort
+
+from dover.datasets import UnifiedFrameSampler, spatial_temporal_view_decomposition
+
+mean, std = (
+    torch.FloatTensor([123.675, 116.28, 103.53]),
+    torch.FloatTensor([58.395, 57.12, 57.375]),
+)
+
+
+# 4-parameter sigmoid rescaling, as adviced by ITU
+def fuse_results(results: list):
+    x = (results[0] - 0.1107) / 0.07355 * 0.6104 + (
+        results[1] + 0.08285
+    ) / 0.03774 * 0.3896
+    print(x)
+    return 1 / (1 + np.exp(-x))
+
+
+def gaussian_rescale(pr):
+    # The results should follow N(0,1)
+    pr = (pr - np.mean(pr)) / np.std(pr)
+    return pr
+
+
+def uniform_rescale(pr):
+    # The result scores should follow U(0,1)
+    return np.arange(len(pr))[np.argsort(pr).argsort()] / len(pr)
+
+
+def rescale_results(results: list, vname="undefined"):
+    dbs = {
+        "livevqc": "LIVE_VQC",
+        "kv1k": "KoNViD-1k",
+        "ltest": "LSVQ_Test",
+        "l1080p": "LSVQ_1080P",
+        "ytugc": "YouTube_UGC",
+    }
+    for abbr, full_name in dbs.items():
+        with open(f"dover_predictions/val-{abbr}.pkl", "rb") as f:
+            pr_labels = pkl.load(f)
+        aqe_score_set = pr_labels["resize"]
+        tqe_score_set = pr_labels["fragments"]
+        tqe_score_set_p = np.concatenate((np.array([results[0]]), tqe_score_set), 0)
+        aqe_score_set_p = np.concatenate((np.array([results[1]]), aqe_score_set), 0)
+        tqe_nscore = gaussian_rescale(tqe_score_set_p)[0]
+        tqe_uscore = uniform_rescale(tqe_score_set_p)[0]
+        print(f"Compared with all videos in the {full_name} dataset:")
+        print(
+            f"-- the technical quality of video [{vname}] is better than {int(tqe_uscore*100)}% of videos, with normalized score {tqe_nscore:.2f}."
+        )
+        aqe_nscore = gaussian_rescale(aqe_score_set_p)[0]
+        aqe_uscore = uniform_rescale(aqe_score_set_p)[0]
+        print(
+            f"-- the aesthetic quality of video [{vname}] is better than {int(aqe_uscore*100)}% of videos, with normalized score {aqe_nscore:.2f}."
+        )
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "-o", "--opt", type=str, default="./dover.yml", help="the option file"
+    )
+
+    ## can be your own
+    parser.add_argument(
+        "-v",
+        "--video_path",
+        type=str,
+        default="./demo/1724.mp4",
+        help="the input video path",
+    )
+
+
+    args = parser.parse_args()
+
+    with open(args.opt, "r") as f:
+        opt = yaml.safe_load(f)
+
+
+    dopt = opt["data"]["val-l1080p"]["args"]
+
+    temporal_samplers = {}
+    for stype, sopt in dopt["sample_types"].items():
+        if "t_frag" not in sopt:
+            # resized temporal sampling for TQE in DOVER
+            temporal_samplers[stype] = UnifiedFrameSampler(
+                sopt["clip_len"], sopt["num_clips"], sopt["frame_interval"]
+            )
+        else:
+            # temporal sampling for AQE in DOVER
+            temporal_samplers[stype] = UnifiedFrameSampler(
+                sopt["clip_len"] // sopt["t_frag"],
+                sopt["t_frag"],
+                sopt["frame_interval"],
+                sopt["num_clips"],
+            )
+
+    ### View Decomposition
+    views, _ = spatial_temporal_view_decomposition(
+        args.video_path, dopt["sample_types"], temporal_samplers
+    )
+
+    for k, v in views.items():
+        num_clips = dopt["sample_types"][k].get("num_clips", 1)
+        views[k] = (
+            ((v.permute(1, 2, 3, 0) - mean) / std)
+            .permute(3, 0, 1, 2)
+            .reshape(v.shape[0], num_clips, -1, *v.shape[2:])
+            .transpose(0, 1)
+        )
+
+    
+    aes_input = views["aesthetic"]
+    tech_input = views["technical"]
+    ort_session = ort.InferenceSession("onnx_dover.onnx")
+    
+    import time
+    
+    s = time.time()
+    predictions = ort_session.run(None, {"aes_view": aes_input.numpy(),
+                           "tech_view": tech_input.numpy()})
+    
+    scores = [np.mean(s) for s in predictions]
+    print(f"Inference time cost: {time.time() - s:.3f}s.")
+    # predict fused overall score, with default score-level fusion parameters
+    print(f"Normalized fused overall score (scale in [0,1]): {fuse_results(scores):.3f}")
+        
+
+```
+
+## LICENSE
+
+```
+S-Lab License 1.0  
+
+Copyright <YEAR> S-Lab
+Redistribution and use for non-commercial purpose in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+4. In the event that redistribution and/or use for commercial purpose in source or binary forms, with or without modification is required, please contact the contributor(s) of the work.
+
+```
+
+## evaluate_a_set_of_videos.py
+
+```
+import torch
+
+import argparse
+import os
+import pickle as pkl
+
+import decord
+import numpy as np
+import yaml
+from tqdm import tqdm
+
+from dover.datasets import (
+    UnifiedFrameSampler,
+    ViewDecompositionDataset,
+    spatial_temporal_view_decomposition,
+)
+from dover.models import DOVER
+
+mean, std = (
+    torch.FloatTensor([123.675, 116.28, 103.53]),
+    torch.FloatTensor([58.395, 57.12, 57.375]),
+)
+
+
+def fuse_results(results: list):
+    ## results[0]: aesthetic, results[1]: technical
+    ## thank @dknyxh for raising the issue
+    t, a = (results[1] - 0.1107) / 0.07355, (results[0] + 0.08285) / 0.03774
+    x = t * 0.6104 + a * 0.3896
+    return {
+        "aesthetic": 1 / (1 + np.exp(-a)),
+        "technical": 1 / (1 + np.exp(-t)),
+        "overall": 1 / (1 + np.exp(-x)),
+    }
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "-o", "--opt", type=str, default="./dover.yml", help="the option file"
+    )
+
+    ## can be your own
+    parser.add_argument(
+        "-in",
+        "--input_video_dir",
+        type=str,
+        default="./demo",
+        help="the input video dir",
+    )
+
+    parser.add_argument(
+        "-out",
+        "--output_result_csv",
+        type=str,
+        default="./dover_predictions/demo.csv",
+        help="the input video dir",
+    )
+
+    parser.add_argument(
+        "-d", "--device", type=str, default="cuda", help="the running device"
+    )
+
+    args = parser.parse_args()
+
+    with open(args.opt, "r") as f:
+        opt = yaml.safe_load(f)
+
+    ### Load DOVER
+    evaluator = DOVER(**opt["model"]["args"]).to(args.device)
+    evaluator.load_state_dict(
+        torch.load(opt["test_load_path"], map_location=args.device)
+    )
+
+    video_paths = []
+    all_results = {}
+
+    with open(args.output_result_csv, "w") as w:
+        w.write(f"path, aesthetic score, technical score, overall/final score\n")
+
+    dopt = opt["data"]["val-l1080p"]["args"]
+
+    dopt["anno_file"] = None
+    dopt["data_prefix"] = args.input_video_dir
+
+    dataset = ViewDecompositionDataset(dopt)
+
+    dataloader = torch.utils.data.DataLoader(
+        dataset, batch_size=1, num_workers=opt["num_workers"], pin_memory=True,
+    )
+
+    try:
+        with open(
+            f"dover_predictions/val-custom_{args.input_video_dir.split('/')[-1]}.pkl",
+            "rb",
+        ) as rf:
+            all_results = pkl.dump(all_results, rf)
+        print(f"Starting from {len(all_results)}.")
+    except:
+        print("Starting over.")
+
+    sample_types = ["aesthetic", "technical"]
+
+    for i, data in enumerate(tqdm(dataloader, desc="Testing")):
+        if len(data.keys()) == 1:
+            ##  failed data
+            continue
+
+        video = {}
+        for key in sample_types:
+            if key in data:
+                video[key] = data[key].to(args.device)
+                b, c, t, h, w = video[key].shape
+                video[key] = (
+                    video[key]
+                    .reshape(
+                        b, c, data["num_clips"][key], t // data["num_clips"][key], h, w
+                    )
+                    .permute(0, 2, 1, 3, 4, 5)
+                    .reshape(
+                        b * data["num_clips"][key], c, t // data["num_clips"][key], h, w
+                    )
+                )
+
+        with torch.no_grad():
+            results = evaluator(video, reduce_scores=False)
+            results = [np.mean(l.cpu().numpy()) for l in results]
+
+        rescaled_results = fuse_results(results)
+        # all_results[data["name"][0]] = rescaled_results
+
+        # with open(
+        #    f"dover_predictions/val-custom_{args.input_video_dir.split('/')[-1]}.pkl", "wb"
+        # ) as wf:
+        # pkl.dump(all_results, wf)
+        
+        with open("zero_shot_res_sensehdr.txt","a") as wf:
+            wf.write(f'{data["name"][0].split("/")[-1]},{rescaled_results["aesthetic"]*100:4f}, {rescaled_results["technical"]*100:4f},{rescaled_results["overall"]*100:4f}\n')
+
+        with open(args.output_result_csv, "a") as w:
+            w.write(
+                f'{data["name"][0]}, {rescaled_results["aesthetic"]*100:4f}, {rescaled_results["technical"]*100:4f},{rescaled_results["overall"]*100:4f}\n'
+            )
+
+```
+
+## evaluate_one_video.py
+
+```
+import torch
+
+import argparse
+import pickle as pkl
+
+import decord
+import numpy as np
+import yaml
+
+from dover.datasets import UnifiedFrameSampler, spatial_temporal_view_decomposition
+from dover.models import DOVER
+
+mean, std = (
+    torch.FloatTensor([123.675, 116.28, 103.53]),
+    torch.FloatTensor([58.395, 57.12, 57.375]),
+)
+
+
+def fuse_results(results: list):
+    x = (results[0] - 0.1107) / 0.07355 * 0.6104 + (
+        results[1] + 0.08285
+    ) / 0.03774 * 0.3896
+    print(x)
+    return 1 / (1 + np.exp(-x))
+
+
+def gaussian_rescale(pr):
+    # The results should follow N(0,1)
+    pr = (pr - np.mean(pr)) / np.std(pr)
+    return pr
+
+
+def uniform_rescale(pr):
+    # The result scores should follow U(0,1)
+    return np.arange(len(pr))[np.argsort(pr).argsort()] / len(pr)
+
+
+def rescale_results(results: list, vname="undefined"):
+    dbs = {
+        "livevqc": "LIVE_VQC",
+        "kv1k": "KoNViD-1k",
+        "ltest": "LSVQ_Test",
+        "l1080p": "LSVQ_1080P",
+        "ytugc": "YouTube_UGC",
+    }
+    for abbr, full_name in dbs.items():
+        with open(f"dover_predictions/val-{abbr}.pkl", "rb") as f:
+            pr_labels = pkl.load(f)
+        aqe_score_set = pr_labels["resize"]
+        tqe_score_set = pr_labels["fragments"]
+        tqe_score_set_p = np.concatenate((np.array([results[0]]), tqe_score_set), 0)
+        aqe_score_set_p = np.concatenate((np.array([results[1]]), aqe_score_set), 0)
+        tqe_nscore = gaussian_rescale(tqe_score_set_p)[0]
+        tqe_uscore = uniform_rescale(tqe_score_set_p)[0]
+        print(f"Compared with all videos in the {full_name} dataset:")
+        print(
+            f"-- the technical quality of video [{vname}] is better than {int(tqe_uscore*100)}% of videos, with normalized score {tqe_nscore:.2f}."
+        )
+        aqe_nscore = gaussian_rescale(aqe_score_set_p)[0]
+        aqe_uscore = uniform_rescale(aqe_score_set_p)[0]
+        print(
+            f"-- the aesthetic quality of video [{vname}] is better than {int(aqe_uscore*100)}% of videos, with normalized score {aqe_nscore:.2f}."
+        )
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "-o", "--opt", type=str, default="./dover.yml", help="the option file"
+    )
+
+    ## can be your own
+    parser.add_argument(
+        "-v",
+        "--video_path",
+        type=str,
+        default="./demo/17734.mp4",
+        help="the input video path",
+    )
+
+    parser.add_argument(
+        "-d", "--device", type=str, default="cuda", help="the running device"
+    )
+
+    parser.add_argument(
+        "-f", "--fusion", action="store_true",
+    )
+
+    args = parser.parse_args()
+
+    with open(args.opt, "r") as f:
+        opt = yaml.safe_load(f)
+
+    ### Load DOVER
+    evaluator = DOVER(**opt["model"]["args"]).to(args.device)
+    evaluator.load_state_dict(
+        torch.load(opt["test_load_path"], map_location=args.device)
+    )
+
+    dopt = opt["data"]["val-l1080p"]["args"]
+
+    temporal_samplers = {}
+    for stype, sopt in dopt["sample_types"].items():
+        if "t_frag" not in sopt:
+            # resized temporal sampling for TQE in DOVER
+            temporal_samplers[stype] = UnifiedFrameSampler(
+                sopt["clip_len"], sopt["num_clips"], sopt["frame_interval"]
+            )
+        else:
+            # temporal sampling for AQE in DOVER
+            temporal_samplers[stype] = UnifiedFrameSampler(
+                sopt["clip_len"] // sopt["t_frag"],
+                sopt["t_frag"],
+                sopt["frame_interval"],
+                sopt["num_clips"],
+            )
+
+    ### View Decomposition
+    views, _ = spatial_temporal_view_decomposition(
+        args.video_path, dopt["sample_types"], temporal_samplers
+    )
+
+    for k, v in views.items():
+        num_clips = dopt["sample_types"][k].get("num_clips", 1)
+        views[k] = (
+            ((v.permute(1, 2, 3, 0) - mean) / std)
+            .permute(3, 0, 1, 2)
+            .reshape(v.shape[0], num_clips, -1, *v.shape[2:])
+            .transpose(0, 1)
+            .to(args.device)
+        )
+
+    print(views.keys())
+
+    results = [r.mean().item() for r in evaluator(views)]
+    if args.fusion:
+        # predict fused overall score, with default score-level fusion parameters
+        print("Normalized fused overall score (scale in [0,1]):", fuse_results(results))
+
+    else:
+        # predict disentangled scores
+        rescale_results(results, vname=args.video_path)
+
+```
+
+## convert_to_onnx.py
+
+```
+import torch
+import torch.nn as nn
+
+import dover
+from dover.models import VQAHead
+from dover.models import VQABackbone as VideoBackbone, convnext_3d_tiny
+
+class MinimumDOVER(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.technical_backbone = VideoBackbone(use_checkpoint=False)
+        self.aesthetic_backbone = convnext_3d_tiny(pretrained=False)
+        self.technical_head = VQAHead(pre_pool=False, in_channels=768)
+        self.aesthetic_head = VQAHead(pre_pool=False, in_channels=768)
+
+
+    def forward(self,aesthetic_view, technical_view):
+        self.eval()
+        with torch.no_grad():
+            aesthetic_score = self.aesthetic_head(self.aesthetic_backbone(aesthetic_view))
+            technical_score = self.technical_head(self.technical_backbone(technical_view))
+            
+        aesthetic_score_pooled = torch.mean(aesthetic_score, (1,2,3,4))
+        technical_score_pooled = torch.mean(technical_score, (1,2,3,4))
+        return [aesthetic_score_pooled, technical_score_pooled]
+    
+import torch
+minimum_dover = MinimumDOVER()
+sd = torch.load("pretrained_weights/DOVER.pth", map_location="cpu")
+minimum_dover.load_state_dict(sd)
+
+if torch.cuda.is_available():
+    minimum_dover = minimum_dover.cuda()
+    dummy_inputs = (torch.randn(1,3,32,224,224).cuda(), torch.randn(4,3,32,224,224).cuda()) 
+else:
+    dummy_inputs = (torch.randn(1,3,32,224,224), torch.randn(4,3,32,224,224))
+    
+torch.onnx.export(minimum_dover, dummy_inputs, "onnx_dover.onnx", verbose=True, 
+                  input_names=["aes_view", "tech_view"])
+
+print("Successfull")
+```
+
+## default_infer.py
+
+```
+import torch
+
+import argparse
+import math
+import os.path as osp
+import pickle
+import random
+from time import time
+
+import cv2
+import numpy as np
+import torch
+import yaml
+from scipy.stats import kendalltau as kendallr
+from scipy.stats import pearsonr, spearmanr
+from thop import profile
+from tqdm import tqdm
+
+import dover.datasets as datasets
+import dover.models as models
+import wandb
+
+
+def rescale(pr, gt=None):
+    if gt is None:
+        print("mean", np.mean(pr), "std", np.std(pr))
+        pr = (pr - np.mean(pr)) / np.std(pr)
+    else:
+        print(np.mean(pr), np.std(pr), np.std(gt), np.mean(gt))
+        pr = ((pr - np.mean(pr)) / np.std(pr)) * np.std(gt) + np.mean(gt)
+    return pr
+
+
+sample_types = ["aesthetic", "technical"]
+
+
+def profile_inference(inf_set, model, device):
+    video = {}
+    data = inf_set[0]
+    for key in sample_types:
+        if key in data:
+            video[key] = data[key].to(device)
+            c, t, h, w = video[key].shape
+            video[key] = (
+                video[key]
+                .reshape(
+                    1, c, data["num_clips"][key], t // data["num_clips"][key], h, w
+                )
+                .permute(0, 2, 1, 3, 4, 5)
+                .reshape(data["num_clips"][key], c, t // data["num_clips"][key], h, w)
+            )
+    with torch.no_grad():
+        flops, params = profile(model, (video,))
+    print(
+        f"The FLOps of the Variant is {flops/1e9:.1f}G, with Params {params/1e6:.2f}M."
+    )
+
+
+def inference_set(
+    inf_loader, model, device, best_, save_model=False, suffix="s", set_name="na"
+):
+    print(f"Validating for {set_name}.")
+    results = []
+    try:
+        model = torch.compile(model)
+    except:
+        print("You may try to accelerate your model with torch 2.0")
+
+    best_s, best_p, best_k, best_r = best_
+
+    names = []
+    keys = []
+
+    for i, data in enumerate(tqdm(inf_loader, desc="Validating")):
+        result = dict()
+        video = {}
+        for key in sample_types:
+            if key not in keys:
+                keys.append(key)
+            if key in data:
+                video[key] = data[key].to(device)
+                b, c, t, h, w = video[key].shape
+                video[key] = (
+                    video[key]
+                    .reshape(
+                        b, c, data["num_clips"][key], t // data["num_clips"][key], h, w
+                    )
+                    .permute(0, 2, 1, 3, 4, 5)
+                    .reshape(
+                        b * data["num_clips"][key], c, t // data["num_clips"][key], h, w
+                    )
+                )
+        with torch.no_grad():
+            labels = model(video, reduce_scores=False)
+            labels = [np.mean(l.cpu().numpy()) for l in labels]
+            result["pr_labels"] = labels
+        result["gt_label"] = data["gt_label"].item()
+        result["name"] = data["name"]
+        names.append(data["name"][0])
+        # result['frame_inds'] = data['frame_inds']
+        # del data
+        results.append(result)
+
+    ## generate the demo video for video quality localization
+    gt_labels = [r["gt_label"] for r in results]
+    pr_labels = 0
+    pr_dict = {}
+    weights = [1 - inf_loader.dataset.weight, inf_loader.dataset.weight]
+    for i, w, key in zip(range(len(results[0]["pr_labels"])), weights, keys):
+        key_pr_labels = rescale([np.mean(r["pr_labels"][i]) for r in results])
+        pr_labels += key_pr_labels * w
+        pr_dict[key] = key_pr_labels
+
+    # with open(f"dover_predictions/{set_name}.pkl", "wb") as f:
+    #    pickle.dump(pr_dict, f)
+    pr_labels = rescale(pr_labels, gt_labels)
+
+    s = spearmanr(gt_labels, pr_labels)[0]
+    p = pearsonr(gt_labels, pr_labels)[0]
+    k = kendallr(gt_labels, pr_labels)[0]
+    r = np.sqrt(((gt_labels - pr_labels) ** 2).mean())
+
+    results = sorted(results, key=lambda x: x["pr_labels"])
+
+    try:
+        wandb.log(
+            {
+                f"val/SRCC-{suffix}": s,
+                f"val/PLCC-{suffix}": p,
+                f"val/KRCC-{suffix}": k,
+                f"val/RMSE-{suffix}": r,
+            }
+        )
+    except:
+        pass
+
+    best_s, best_p, best_k, best_r = (
+        max(best_s, s),
+        max(best_p, p),
+        max(best_k, k),
+        min(best_r, r),
+    )
+
+    try:
+        wandb.log(
+            {
+                f"val/best_SRCC-{suffix}": best_s,
+                f"val/best_PLCC-{suffix}": best_p,
+                f"val/best_KRCC-{suffix}": best_k,
+                f"val/best_RMSE-{suffix}": best_r,
+            }
+        )
+    except:
+        pass
+    print(
+        f"For {len(inf_loader)} videos, \nthe accuracy of the model: [{suffix}] is as follows:\n  SROCC: {s:.4f} best: {best_s:.4f} \n  PLCC:  {p:.4f} best: {best_p:.4f}  \n  KROCC: {k:.4f} best: {best_k:.4f} \n  RMSE:  {r:.4f} best: {best_r:.4f}."
+    )
+    return best_s, best_p, best_k, best_r, pr_labels, names
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-o", "--opt", type=str, default="dover.yml", help="the option file"
+    )
+    parser.add_argument(
+        "-d", "--device", type=str, default="cuda", help="the running device"
+    )
+
+    args = parser.parse_args()
+    with open(args.opt, "r") as f:
+        opt = yaml.safe_load(f)
+    print(opt)
+
+    ## adaptively choose the device
+    device = args.device
+
+    ## defining model and loading checkpoint
+
+    bests_ = []
+
+    model = getattr(models, opt["model"]["type"])(**opt["model"]["args"]).to(device)
+
+    state_dict = torch.load(
+        opt["test_load_path"], map_location=device
+    )  # ["state_dict"]
+
+    model.load_state_dict(state_dict, strict=True)
+
+    for key in opt["data"].keys():
+
+        if "val" not in key and "test" not in key:
+            continue
+
+        run = wandb.init(
+            project=opt["wandb"]["project_name"],
+            name=opt["name"] + "_Test_" + key,
+            reinit=True,
+            settings=wandb.Settings(start_method='thread'),
+        )
+
+        val_dataset = getattr(datasets, opt["data"][key]["type"])(
+            opt["data"][key]["args"]
+        )
+
+        val_loader = torch.utils.data.DataLoader(
+            val_dataset, batch_size=1, num_workers=opt["num_workers"], pin_memory=True,
+        )
+
+        profile_inference(val_dataset, model, device)
+
+        # test the model
+        print(len(val_loader))
+
+        best_ = -1, -1, -1, 1000
+
+        best_ = inference_set(val_loader, model, device, best_, set_name=key,)
+
+        print(
+            f"""Testing result on: [{len(val_loader)}] videos:
+            SROCC: {best_[0]:.4f}
+            PLCC:  {best_[1]:.4f}
+            KROCC: {best_[2]:.4f}
+            RMSE:  {best_[3]:.4f}."""
+        )
+
+        run.finish()
+
+
+if __name__ == "__main__":
+    main()
+
+```
+

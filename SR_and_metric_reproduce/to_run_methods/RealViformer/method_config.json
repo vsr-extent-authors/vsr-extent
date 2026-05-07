@@ -1,0 +1,10 @@
+{
+  "media_mode": "video",
+  "workdir": "/workspace/RealViformer",
+  "resources": {
+    "gpus": 1,
+    "cpus": 16,
+    "mem_gb": 64,
+    "time": "12:00:00"
+  }
+}

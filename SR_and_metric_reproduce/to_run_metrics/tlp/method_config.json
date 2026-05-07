@@ -1,0 +1,11 @@
+{
+  "resources": {
+    "gpus": 1,
+    "cpus": 8,
+    "mem_gb": 32,
+    "time": "02:00:00"
+  },
+  "workdir": "/workspace",
+  "gt_mode": "required",
+  "media_mode": "video"
+}

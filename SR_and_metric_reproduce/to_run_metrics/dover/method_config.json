@@ -1,0 +1,6 @@
+{
+  "resources": { "gpus": 1, "cpus": 8, "mem_gb": 32, "time": "04:00:00" },
+  "workdir": "/workspace/DOVER",
+  "gt_mode": "none",
+  "media_mode": "video"
+}

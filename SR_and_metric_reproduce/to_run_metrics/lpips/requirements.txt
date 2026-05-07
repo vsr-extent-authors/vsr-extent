@@ -1,0 +1,5 @@
+pyiqa
+kornia
+opencv-python-headless
+Pillow
+numpy==1.26.4

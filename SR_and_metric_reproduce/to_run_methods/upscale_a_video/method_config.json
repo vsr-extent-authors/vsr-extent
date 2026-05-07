@@ -1,0 +1,5 @@
+{
+  "resources": { "gpus": 1, "cpus": 16, "mem_gb": 128, "time": "12:00:00" },
+  "workdir": "/workspace",
+  "media_mode": "video"
+}

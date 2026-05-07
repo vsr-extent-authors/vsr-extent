@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Logs / tmp
+*.log
+*.tmp
+tmp/
+cache/
+
+# Large artifacts (should live on HF, not here)
+*.mp4
+*.mkv
+*.mov
+*.npz
+*.pt
+*.pth
+*.ckpt
+
+# Credentials (просто на всякий случай)
+*.pem
+*.key
+.env
